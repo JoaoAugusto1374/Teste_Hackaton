@@ -203,6 +203,20 @@ fun LoginScreen(
                             Text("ENTRAR", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         }
                     }
+
+                    Spacer(Modifier.height(4.dp))
+
+                    TextButton(
+                        onClick  = onCriarConta,
+                        enabled  = !carregando,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "Não tem conta? Cadastre-se",
+                            color    = GenoGreen700,
+                            fontSize = 14.sp
+                        )
+                    }
                 }
             }
 

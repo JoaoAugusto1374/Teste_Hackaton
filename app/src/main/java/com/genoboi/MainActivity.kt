@@ -55,9 +55,23 @@ class MainActivity : ComponentActivity() {
 fun GenoApp(modelHelper: PrenhezModelHelper?) {
     val context = LocalContext.current
     var isLogado by remember { mutableStateOf(SupabaseConfig.isLogado(context)) }
+    var mostrarCadastro by remember { mutableStateOf(false) }
 
     if (!isLogado) {
-        LoginScreen(onLoginSucesso = { isLogado = true })
+        if (mostrarCadastro) {
+            CadastroUsuarioScreen(
+                onVoltar     = { mostrarCadastro = false },
+                onCadastrado = {
+                    mostrarCadastro = false
+                    isLogado = true
+                }
+            )
+        } else {
+            LoginScreen(
+                onLoginSucesso = { isLogado = true },
+                onCriarConta   = { mostrarCadastro = true }
+            )
+        }
     } else {
         AppPrincipal(
             modelHelper = modelHelper,
