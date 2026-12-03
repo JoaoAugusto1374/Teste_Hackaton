@@ -206,31 +206,6 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
-
-            // Credenciais de demonstração
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape    = RoundedCornerShape(12.dp),
-                colors   = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.12f))
-            ) {
-                Column(Modifier.padding(14.dp)) {
-                    Text(
-                        "Contas de demonstração:",
-                        color      = Color.White.copy(alpha = 0.9f),
-                        fontSize   = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "produtor1@teste.com  •  senha: Teste@123\nprodutor2@teste.com  •  senha: Teste@123",
-                        color    = Color.White.copy(alpha = 0.75f),
-                        fontSize = 11.sp,
-                        lineHeight = 18.sp
-                    )
-                }
-            }
-
             Spacer(Modifier.height(32.dp))
         }
     }

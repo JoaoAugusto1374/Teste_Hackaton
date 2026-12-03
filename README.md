@@ -159,9 +159,16 @@ A chave da API Anthropic nunca está no código — é lida de `BuildConfig.CLAU
 
 ### 2. Criar o schema
 
-No **Dashboard → SQL Editor → New Query**, cole e execute `supabase_schema.sql` (raiz deste repositório). Ele cria todas as tabelas, enums, índices e políticas RLS do zero.
+No **Dashboard → SQL Editor → New Query**, cole e execute o arquivo `supabase_setup.sql` disponível na raiz do repositório. Ele cria extensões, tipos, as 8 tabelas, índices e políticas RLS do zero.
 
-> Para bancos já existentes: use `supabase_migrations.sql` — adiciona apenas as colunas novas, sem recriar nada.
+> O script é idempotente — pode ser executado novamente em um banco já existente sem recriar nem perder nada.
+
+Para conferir o resultado:
+
+```sql
+SELECT tablename, rowsecurity FROM pg_tables   WHERE schemaname = 'public';
+SELECT tablename, policyname  FROM pg_policies WHERE schemaname = 'public';
+```
 
 ### 3. Tabelas criadas
 
