@@ -403,6 +403,70 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
   GRANT USAGE, SELECT ON SEQUENCES TO authenticated;
 
 -- =============================================================================
+-- 14. FICHA PUBLICA DA TAG NFC
+--
+--  A tag NFC grava https://<site>/a/<slug_publico>. Quem encosta o celular e
+--  um visitante qualquer: sem conta, sem sessao, role 'anon'. Como anon nao tem
+--  GRANT nenhum (secao 13) e as policies exigem auth.uid(), a pagina do site
+--  nao conseguiria ler nada. Esta funcao e o unico caminho publico, e e
+--  estreito de proposito.
+--
+--  Por que SECURITY DEFINER e nao um GRANT na tabela: assim o anon continua
+--  sem poder tocar em genia_animal. Ele so pode chamar esta funcao, que devolve
+--  uma linha, exige o slug exato e expoe apenas os campos da ficha.
+--
+--  Por que pelo slug_publico e nao pelo id: o slug e um token aleatorio por
+--  animal, sem relacao com nada. Com o id, quem lesse uma tag poderia deduzir
+--  e varrer as fichas do rebanho inteiro.
+--
+--  LGPD: de fora ficam produtor, municipio, RFID, peso, escore, producao de
+--  leite, historico reprodutivo, chance de prenhez e disponibilidade no
+--  GeneMatch. Sai so o que identifica o animal e o pedigree por nome.
+-- =============================================================================
+CREATE OR REPLACE FUNCTION public.rpc_genia_ficha_publica(p_slug text)
+RETURNS TABLE (
+  slug_publico    text,
+  nome            text,
+  especie         text,
+  raca            text,
+  linhagem        text,
+  sexo            text,
+  data_nascimento date,
+  foto_url        text,
+  nome_pai        text,
+  raca_pai        text,
+  nome_mae        text,
+  raca_mae        text
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $ficha$
+  SELECT a.slug_publico, a.nome, a.especie, a.raca, a.linhagem, a.sexo,
+         a.data_nascimento, a.foto_url,
+         a.nome_pai, a.raca_pai, a.nome_mae, a.raca_mae
+  FROM public.genia_animal a
+  WHERE a.slug_publico = p_slug
+    AND a.ativo = true
+  LIMIT 1;
+$ficha$;
+
+-- Sem isto, nem o site nem o app de um visitante conseguem chamar a funcao.
+REVOKE ALL   ON FUNCTION public.rpc_genia_ficha_publica(text) FROM public;
+GRANT EXECUTE ON FUNCTION public.rpc_genia_ficha_publica(text) TO anon, authenticated;
+
+-- O anon precisa enxergar o schema para alcancar a funcao; segue sem GRANT em
+-- tabela nenhuma, entao isto nao abre acesso a dados.
+GRANT USAGE ON SCHEMA public TO anon;
+
+-- Garante slug em animais criados antes desta versao, para que suas tags
+-- tenham para onde apontar.
+UPDATE public.genia_animal
+   SET slug_publico = gen_random_uuid()::text
+ WHERE slug_publico IS NULL;
+
+-- =============================================================================
 -- FIM. Verificacao rapida:
 --   SELECT tablename, rowsecurity FROM pg_tables  WHERE schemaname = 'public';
 --   SELECT tablename, policyname  FROM pg_policies WHERE schemaname = 'public';
@@ -410,4 +474,10 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 --     FROM information_schema.role_table_grants
 --    WHERE table_schema = 'public' AND grantee = 'authenticated'
 --    ORDER BY table_name, privilege_type;
+--
+--   Ficha publica (troque pelo slug de um animal real):
+--   SELECT * FROM public.rpc_genia_ficha_publica('<slug>');
+--
+--   O anon NAO pode ler a tabela (deve falhar com 42501):
+--   SET ROLE anon; SELECT * FROM public.genia_animal LIMIT 1; RESET ROLE;
 -- =============================================================================

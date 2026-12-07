@@ -11,6 +11,7 @@ import com.genoboi.data.remote.dto.toDomain
 import com.genoboi.domain.model.Animal
 import com.genoboi.domain.model.EventoReprodutivo
 import com.genoboi.domain.model.ResultadoPrenhez
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -62,15 +63,28 @@ class AnimalRepository(
 
     // ── Escrita (local + sync remoto assíncrono) ───────────────────────────────
 
+    /**
+     * Grava o animal localmente e so depois tenta o servidor.
+     *
+     * A identidade (supabaseId e slugPublico) e gerada AQUI, no aparelho, em vez
+     * de esperar o insert devolver o uuid do Postgres. E o que torna o NFC
+     * utilizavel offline: assim que o animal e salvo, ja existe uma URL estavel
+     * para gravar na tag, mesmo sem nenhuma rede. Quando a sincronizacao
+     * acontecer, o servidor recebe esse mesmo id e nada diverge.
+     */
     suspend fun salvarAnimal(animal: Animal): Long {
         val produtorId = remoteRepo?.getProdutorId()
-        val entity = animal.toEntity(produtorId)
-        val localId = animalDao.inserir(entity)
+        val comIdentidade = animal.copy(
+            supabaseId  = animal.supabaseId  ?: UUID.randomUUID().toString(),
+            slugPublico = animal.slugPublico ?: UUID.randomUUID().toString()
+        )
+        val localId = animalDao.inserir(comIdentidade.toEntity(produtorId))
 
         remoteRepo?.let { remote ->
             ioScope.launch {
-                val supabaseId = remote.inserirAnimal(animal.copy(id = localId))
-                if (supabaseId != null) {
+                val supabaseId = remote.inserirAnimal(comIdentidade.copy(id = localId))
+                if (supabaseId != null && supabaseId != comIdentidade.supabaseId) {
+                    // O servidor ignorou o id enviado (base antiga). Acompanha.
                     animalDao.buscarPorId(localId)?.let { existing ->
                         animalDao.atualizar(existing.copy(supabaseId = supabaseId))
                     }
@@ -78,6 +92,42 @@ class AnimalRepository(
             }
         }
         return localId
+    }
+
+    // ── NFC ───────────────────────────────────────────────────────────────────
+
+    /** Resolve o animal apontado por uma tag. Funciona sem rede. */
+    suspend fun buscarPorSlug(slug: String): Animal? =
+        animalDao.buscarPorSlug(slug)?.toDomain()
+
+    /**
+     * Garante que o animal tenha identidade publica antes de gravar a tag.
+     * Cobre os animais criados antes desta versao, que nasceram sem slug.
+     */
+    suspend fun garantirIdentidade(localId: Long): Animal? {
+        val entity = animalDao.buscarPorId(localId) ?: return null
+        if (entity.supabaseId != null && entity.slugPublico != null) return entity.toDomain()
+
+        val supabaseId = entity.supabaseId  ?: UUID.randomUUID().toString()
+        val slug       = entity.slugPublico ?: UUID.randomUUID().toString()
+        animalDao.definirIdentidade(localId, supabaseId, slug)
+
+        val atualizado = entity.copy(supabaseId = supabaseId, slugPublico = slug)
+        remoteRepo?.let { remote ->
+            ioScope.launch { remote.salvarIdentidade(atualizado.toDomain(), supabaseId) }
+        }
+        return atualizado.toDomain()
+    }
+
+    /** Marca que a tag foi gravada. Local primeiro; servidor quando der. */
+    suspend fun registrarNfcGravada(localId: Long) {
+        val quando = java.time.Instant.now().toString()
+        animalDao.marcarNfcGravada(localId, quando)
+        val entity = animalDao.buscarPorId(localId) ?: return
+        val supabaseId = entity.supabaseId ?: return
+        remoteRepo?.let { remote ->
+            ioScope.launch { remote.marcarNfc(supabaseId, quando) }
+        }
     }
 
     suspend fun atualizarAnimal(animal: Animal) {

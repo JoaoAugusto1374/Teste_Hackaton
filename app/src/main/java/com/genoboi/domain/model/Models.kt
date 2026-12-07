@@ -77,6 +77,14 @@ data class Animal(
     val chancePrenhezGerada: Float = 0f,
     val prenhou: Boolean = false,
 
+    // Identidade remota e publica
+    val supabaseId: String? = null,
+    val slugPublico: String? = null,
+
+    // NFC
+    val nfcAtivo: Boolean = false,
+    val nfcGravadaEm: String? = null,
+
     // GeneMatch
     val disponivelMatch: Boolean = true
 )

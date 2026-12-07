@@ -41,6 +41,16 @@ interface AnimalDao {
     @Query("SELECT * FROM animais WHERE id = :id")
     suspend fun buscarPorId(id: Long): AnimalEntity?
 
+    // Resolve a tag NFC sem rede: o slug vem da URL gravada na tag.
+    @Query("SELECT * FROM animais WHERE slugPublico = :slug LIMIT 1")
+    suspend fun buscarPorSlug(slug: String): AnimalEntity?
+
+    @Query("UPDATE animais SET nfcAtivo = 1, nfcGravadaEm = :quando WHERE id = :id")
+    suspend fun marcarNfcGravada(id: Long, quando: String)
+
+    @Query("UPDATE animais SET supabaseId = :supabaseId, slugPublico = :slug WHERE id = :id")
+    suspend fun definirIdentidade(id: Long, supabaseId: String, slug: String)
+
     @Query("SELECT COUNT(*) FROM animais WHERE produtorSupabaseId = :produtorId")
     suspend fun contarPorProdutor(produtorId: String): Int
 

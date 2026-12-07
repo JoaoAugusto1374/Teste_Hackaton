@@ -31,6 +31,11 @@ sealed class Screen(val route: String) {
         fun createRoute(id: Long) = "animal/$id"
     }
     object SelecaoMatriz  : Screen("selecao_matriz")
+
+    /** Destino de uma tag NFC cujo animal nao esta no banco local. */
+    object FichaPublica   : Screen("ficha_publica/{slug}") {
+        fun createRoute(slug: String) = "ficha_publica/$slug"
+    }
     object SelecaoMacho   : Screen("selecao_macho/{matrizId}") {
         fun createRoute(matrizId: Long) = "selecao_macho/$matrizId"
     }
@@ -119,6 +124,17 @@ fun GenoNavGraph(
                 repository = repository,
                 onVoltar   = { navController.popBackStack() },
                 onEditar   = { id -> navController.navigate(Screen.CadastroAnimal.createRoute(id)) }
+            )
+        }
+
+        composable(
+            route     = Screen.FichaPublica.route,
+            arguments = listOf(navArgument("slug") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val slug = backStackEntry.arguments?.getString("slug").orEmpty()
+            com.genoboi.ui.animais.FichaPublicaScreen(
+                slug     = slug,
+                onVoltar = { navController.popBackStack() }
             )
         }
 

@@ -48,10 +48,16 @@ data class AnimalDto(
     @SerialName("producao_leite_diaria") val producaoLeiteDiaria: Double = 0.0,
     @SerialName("chance_prenhez")       val chancePrenhez: Double? = null,
     val prenhou: Boolean = false,
+    @SerialName("slug_publico")         val slugPublico: String? = null,
+    @SerialName("nfc_ativo")            val nfcAtivo: Boolean = false,
+    @SerialName("nfc_gravada_em")       val nfcGravadaEm: String? = null,
     @SerialName("disponivel_match")     val disponivelMatch: Boolean = true
 )
 
 fun Animal.toDto(produtorId: String): AnimalDto = AnimalDto(
+    // O id e o slug nascem no app, nao no servidor: so assim um animal
+    // cadastrado offline ja tem URL para gravar na tag NFC na mesma hora.
+    id               = supabaseId,
     produtorId       = produtorId,
     nome             = nome,
     especie          = especie.label.lowercase(),
@@ -77,6 +83,9 @@ fun Animal.toDto(produtorId: String): AnimalDto = AnimalDto(
     producaoLeiteDiaria = producaoLeiteDiaria.toDouble(),
     chancePrenhez    = if (chancePrenhezGerada > 0) chancePrenhezGerada.toDouble() else null,
     prenhou          = prenhou,
+    slugPublico      = slugPublico,
+    nfcAtivo         = nfcAtivo,
+    nfcGravadaEm     = nfcGravadaEm,
     disponivelMatch  = disponivelMatch
 )
 
@@ -110,6 +119,10 @@ fun AnimalDto.toDomain(localId: Long = 0): Animal = Animal(
     producaoLeiteDiaria  = producaoLeiteDiaria.toFloat(),
     chancePrenhezGerada  = chancePrenhez?.toFloat() ?: 0f,
     prenhou              = prenhou,
+    supabaseId           = id,
+    slugPublico          = slugPublico,
+    nfcAtivo             = nfcAtivo,
+    nfcGravadaEm         = nfcGravadaEm,
     disponivelMatch      = disponivelMatch
 )
 
@@ -143,4 +156,25 @@ fun EventoReprodutivo.toDto(supabaseAnimalId: String): EventoDto = EventoDto(
     tecnicoResponsavel = tecnicoResponsavel,
     scoreIaPrenhez     = scoreIaPrenhez?.toDouble(),
     gestacaoConfirmada = gestacaoConfirmada
+)
+
+
+// ── Ficha publica (NFC) ───────────────────────────────────────────────────────
+// Espelha exatamente o que rpc_genia_ficha_publica devolve. Deliberadamente sem
+// produtor, municipio, RFID, peso, producao ou historico reprodutivo: a tag e
+// publica e qualquer pessoa com o aparelho encostado consegue ler.
+@Serializable
+data class FichaPublicaDto(
+    @SerialName("slug_publico")    val slugPublico: String,
+    val nome: String,
+    val especie: String,
+    val raca: String,
+    val linhagem: String? = null,
+    val sexo: String,
+    @SerialName("data_nascimento") val dataNascimento: String? = null,
+    @SerialName("foto_url")        val fotoUrl: String? = null,
+    @SerialName("nome_pai")        val nomePai: String = "",
+    @SerialName("raca_pai")        val racaPai: String = "",
+    @SerialName("nome_mae")        val nomeMae: String = "",
+    @SerialName("raca_mae")        val racaMae: String = ""
 )

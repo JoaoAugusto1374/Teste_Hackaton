@@ -45,12 +45,15 @@ fun AnimalDetalheScreen(
     val nfcAdapter = remember { NfcAdapter.getDefaultAdapter(context) }
 
     var animal by remember { mutableStateOf<Animal?>(null) }
-    var supabaseId by remember { mutableStateOf<String?>(null) }
+    var slugPublico by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(animalId) {
-        animal = repository.buscarAnimalPorId(animalId)
-        supabaseId = repository.buscarSupabaseId(animalId)
+        // garantirIdentidade cria id e slug na hora se o animal for anterior a
+        // esta versao. Depois dela o NFC esta sempre disponivel, mesmo offline.
+        animal = repository.garantirIdentidade(animalId)
+            ?: repository.buscarAnimalPorId(animalId)
+        slugPublico = animal?.slugPublico
     }
 
     var showDialogEvento by remember { mutableStateOf(false) }
@@ -65,17 +68,21 @@ fun AnimalDetalheScreen(
             nfcAdapter.enableReaderMode(
                 activity,
                 { tag: Tag ->
-                    val sid = supabaseId
-                    if (sid == null) {
+                    val slug = slugPublico
+                    if (slug == null) {
                         Handler(Looper.getMainLooper()).post {
                             nfcStatus = NfcStatus.SemSync
                         }
                         return@enableReaderMode
                     }
-                    val url = NfcHelper.buildAnimalUrl(sid)
+                    val url = NfcHelper.buildAnimalUrl(slug)
                     val ok = NfcHelper.escreverUrl(tag, url)
                     Handler(Looper.getMainLooper()).post {
                         nfcStatus = if (ok) NfcStatus.Sucesso(url) else NfcStatus.Erro
+                        if (ok) scope.launch {
+                            repository.registrarNfcGravada(animalId)
+                            animal = repository.buscarAnimalPorId(animalId)
+                        }
                     }
                 },
                 NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
@@ -383,7 +390,7 @@ fun AnimalDetalheScreen(
                         is NfcStatus.Aguardando -> "Cadastrar Tag NFC"
                         is NfcStatus.Sucesso    -> "Tag gravada!"
                         is NfcStatus.Erro       -> "Erro na gravação"
-                        is NfcStatus.SemSync    -> "Animal não sincronizado"
+                        is NfcStatus.SemSync    -> "Animal indisponível"
                     },
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -423,7 +430,7 @@ fun AnimalDetalheScreen(
                             Icon(Icons.Default.CloudOff, null, tint = GenoAmberText, modifier = Modifier.size(48.dp))
                             Spacer(Modifier.height(12.dp))
                             Text(
-                                "Animal ainda não sincronizado com o servidor.\nAguarde a sincronização e tente novamente.",
+                                "Não foi possível preparar a identificação deste animal.\nAbra a ficha novamente e tente de novo.",
                                 textAlign = TextAlign.Center,
                                 color = GenoGray600,
                                 fontSize = 14.sp

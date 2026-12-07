@@ -22,7 +22,7 @@ import com.genoboi.data.local.entity.ProdutorEntity
         CicloCioEntity::class,
         ProdutorEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -64,6 +64,16 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // Identidade publica e estado do NFC. Sem isto o app gravava a tag mas
+        // esquecia que gravou, e so sabia a URL do animal depois de sincronizar.
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE `animais` ADD COLUMN `slugPublico` TEXT")
+                database.execSQL("ALTER TABLE `animais` ADD COLUMN `nfcAtivo` INTEGER NOT NULL DEFAULT 0")
+                database.execSQL("ALTER TABLE `animais` ADD COLUMN `nfcGravadaEm` TEXT")
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 Room.databaseBuilder(
@@ -71,7 +81,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "genoboi.db"
                 )
-                    .addMigrations(MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     // Cobre versões anteriores à 4 (ex: device com v3 instalada):
                     // apaga o banco local e recria — dados voltam pelo sync Supabase.
                     .fallbackToDestructiveMigration()

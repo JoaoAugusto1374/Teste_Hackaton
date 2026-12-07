@@ -20,10 +20,47 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.GenoBoi">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!--
+              Possibilidade B: a tag abre direto no app.
+
+              App Link verificado para https://<siteHost>/a/<slug>. Com
+              autoVerify e o assetlinks.json publicado no site, o Android abre
+              o app sem perguntar nada; sem o assetlinks, continua funcionando,
+              so que o sistema oferece a escolha entre app e navegador. Quem
+              nao tem o app instalado cai no site (possibilidade A), que e o
+              comportamento padrao de App Links.
+
+              O host vem de SITE_HOST no local.properties, o mesmo que monta a
+              URL gravada na tag.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="${siteHost}"
+                    android:pathPrefix="/a/" />
+            </intent-filter>
+
+            <!--
+              Tag encostada com o app fechado: o Android entrega o NDEF direto,
+              sem passar pelo navegador. E o caminho que funciona sem internet.
+            -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:scheme="https"
+                    android:host="${siteHost}"
+                    android:pathPrefix="/a/" />
             </intent-filter>
         </activity>
 

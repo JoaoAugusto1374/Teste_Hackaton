@@ -7,6 +7,10 @@ import com.genoboi.domain.model.Animal
 import com.genoboi.domain.model.EventoReprodutivo
 import io.github.jan.supabase.gotrue.auth
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.rpc
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 class SupabaseRepository(private val context: Context) {
 
@@ -73,6 +77,54 @@ class SupabaseRepository(private val context: Context) {
             resultado.id
         } catch (e: Exception) {
             Log.e("Supabase", "Erro ao inserir animal: ${e.message}")
+            null
+        }
+    }
+
+    /** Reenvia id e slug de um animal que nasceu antes desta versao. */
+    suspend fun salvarIdentidade(animal: Animal, supabaseId: String): Boolean {
+        return try {
+            val produtorId = garantirProdutor()
+            client.from("genia_animal").upsert(animal.toDto(produtorId))
+            Log.d("Supabase", "Identidade publica salva: $supabaseId")
+            true
+        } catch (e: Exception) {
+            Log.e("Supabase", "Erro ao salvar identidade: ${e.message}")
+            false
+        }
+    }
+
+    /** Marca no servidor que a tag NFC foi gravada. */
+    suspend fun marcarNfc(supabaseId: String, quando: String): Boolean {
+        return try {
+            client.from("genia_animal").update({
+                set("nfc_ativo", true)
+                set("nfc_gravada_em", quando)
+            }) {
+                filter { eq("id", supabaseId) }
+            }
+            true
+        } catch (e: Exception) {
+            Log.e("Supabase", "Erro ao marcar NFC: ${e.message}")
+            false
+        }
+    }
+
+    /**
+     * Le a ficha publica de um animal pelo slug da tag.
+     *
+     * Usa a funcao rpc_genia_ficha_publica, liberada ao role anon, que devolve
+     * apenas os campos da ficha. Serve para quando a tag aponta para um animal
+     * que nao esta no banco local — de outro produtor, por exemplo.
+     */
+    suspend fun buscarFichaPublica(slug: String): FichaPublicaDto? {
+        return try {
+            client.postgrest
+                .rpc("rpc_genia_ficha_publica", buildJsonObject { put("p_slug", slug) })
+                .decodeList<FichaPublicaDto>()
+                .firstOrNull()
+        } catch (e: Exception) {
+            Log.e("Supabase", "Erro ao buscar ficha publica: ${e.message}")
             null
         }
     }

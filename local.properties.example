@@ -10,6 +10,11 @@ SUPABASE_ANON_KEY=sua_anon_key_aqui
 # Claude (Anthropic) — obtenha em: https://console.anthropic.com
 CLAUDE_API_KEY=sk-ant-api03-...
 
+# Dominio do site publico das fichas lidas por NFC.
+# Alimenta a URL gravada na tag E o intent-filter de App Links.
+# Trocar aqui invalida as tags ja gravadas com o dominio antigo.
+SITE_HOST=geniasite.vercel.app
+
 # Signing (release) — gere com: keytool -genkey -v -keystore app/genia.keystore -alias genia -keyalg RSA -keysize 2048 -validity 10000
 KEYSTORE_PATH=app/genia.keystore
 KEYSTORE_PASSWORD=sua_senha_aqui

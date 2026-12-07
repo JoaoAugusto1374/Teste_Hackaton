@@ -30,6 +30,10 @@ fun AnimalEntity.toDomain(): Animal = Animal(
     parentescoEndogamia  = parentescoEndogamia,
     chancePrenhezGerada  = chancePrenhezGerada,
     prenhou              = prenhou,
+    supabaseId           = supabaseId,
+    slugPublico          = slugPublico,
+    nfcAtivo             = nfcAtivo,
+    nfcGravadaEm         = nfcGravadaEm,
     disponivelMatch      = disponivelMatch
 )
 
@@ -61,6 +65,10 @@ fun Animal.toEntity(produtorId: String? = null): AnimalEntity = AnimalEntity(
     chancePrenhezGerada  = chancePrenhezGerada,
     prenhou              = prenhou,
     produtorSupabaseId   = produtorId,
+    supabaseId           = supabaseId,
+    slugPublico          = slugPublico,
+    nfcAtivo             = nfcAtivo,
+    nfcGravadaEm         = nfcGravadaEm,
     disponivelMatch      = disponivelMatch
 )
 

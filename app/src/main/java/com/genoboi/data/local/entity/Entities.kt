@@ -62,6 +62,14 @@ data class AnimalEntity(
     val supabaseId: String? = null,
     val produtorSupabaseId: String? = null,
 
+    // Identidade publica: token aleatorio gravado na tag NFC e usado na URL da
+    // ficha. Nunca o supabaseId, para que ninguem consiga enumerar o rebanho.
+    val slugPublico: String? = null,
+
+    // NFC
+    val nfcAtivo: Boolean = false,
+    val nfcGravadaEm: String? = null,
+
     // GeneMatch
     val disponivelMatch: Boolean = true
 )
