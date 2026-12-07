@@ -189,11 +189,11 @@ fun MatchSuggestionCard(posicao: Int, suggestion: MatingSuggestion) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = CircleShape,
-                    color = if (posicao == 1) Color(0xFFFFD700) else GenoGray100,
+                    color = if (posicao == 1) OuroSertao else GenoGray100,
                     modifier = Modifier.size(28.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("$posicao", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (posicao == 1) Color(0xFF8B7500) else GenoGray600)
+                        Text("$posicao", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (posicao == 1) GenoGray900 else GenoGray600)
                     }
                 }
                 Spacer(Modifier.width(12.dp))
@@ -215,9 +215,9 @@ fun MatchSuggestionCard(posicao: Int, suggestion: MatingSuggestion) {
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SmallAnimalMatchCard(suggestion.macho, "Reprodutor", GenoBlue50)
-                Icon(Icons.Default.Favorite, null, tint = Color.Red.copy(alpha = 0.6f), modifier = Modifier.size(24.dp))
-                SmallAnimalMatchCard(suggestion.femea, "Matriz", Color(0xFFFCE4EC))
+                SmallAnimalMatchCard(suggestion.macho, "Reprodutor", GenoGreen50)
+                Icon(Icons.Default.Favorite, null, tint = Terracota, modifier = Modifier.size(24.dp))
+                SmallAnimalMatchCard(suggestion.femea, "Matriz", GenoOrange50)
             }
 
             Spacer(Modifier.height(16.dp))

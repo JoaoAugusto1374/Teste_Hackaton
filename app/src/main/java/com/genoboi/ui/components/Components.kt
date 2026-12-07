@@ -40,17 +40,19 @@ fun GenoTopBar(
                 // Logo estilo GENIA
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text       = "GENIA",
+                        text       = "G.E.N.I.A.",
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize   = 22.sp,
-                        color      = GenoGreen800
+                        fontSize   = 20.sp,
+                        color      = VerdeCaatinga
                     )
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(6.dp))
                     Icon(
-                        imageVector        = Icons.Default.Grass,
+                        imageVector        = Icons.Default.Hub,
                         contentDescription = null,
-                        tint               = GenoGreen600,
-                        modifier           = Modifier.size(20.dp)
+                        // barra de topo e branca: o ouro puro cai para 2.3:1 aqui.
+                        // Sobre o verde do login, ai sim, usa-se OuroSertao.
+                        tint               = GenoAmberText,
+                        modifier           = Modifier.size(19.dp)
                     )
                     if (subtitulo.isNotEmpty()) {
                         Spacer(Modifier.width(8.dp))
@@ -185,9 +187,9 @@ fun AlertaRow(
 ) {
     val (color, icon) = when (tipo) {
         TipoAlerta.CIO        -> Pair(GenoGreen600, Icons.Default.Circle)
-        TipoAlerta.INSEMINACAO -> Pair(GenoBlue,    Icons.Default.Vaccines)
+        TipoAlerta.INSEMINACAO -> Pair(GenoAmberText, Icons.Default.Vaccines)
         TipoAlerta.PARTO      -> Pair(GenoOrange,   Icons.Default.ChildCare)
-        TipoAlerta.DIAGNOSTICO -> Pair(GenoBlue,    Icons.Default.MedicalServices)
+        TipoAlerta.DIAGNOSTICO -> Pair(GenoBlue,      Icons.Default.MedicalServices)
         TipoAlerta.GENETICO   -> Pair(GenoRed,      Icons.Default.Warning)
     }
 
@@ -290,7 +292,7 @@ fun RfidTag(rfid: String, modifier: Modifier = Modifier) {
 fun ProbabilidadeBadge(valor: Int, modifier: Modifier = Modifier) {
     val color = when {
         valor >= 75 -> GenoGreen700
-        valor >= 50 -> GenoAmber
+        valor >= 50 -> GenoAmberText
         else        -> GenoRed
     }
     val label = when {

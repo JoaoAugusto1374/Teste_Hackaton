@@ -174,7 +174,7 @@ fun ResultadoSimulacaoScreen(
                     val percentual = res.percentual
                     val cor = when {
                         percentual >= 70 -> GenoGreen800
-                        percentual >= 50 -> GenoAmber
+                        percentual >= 50 -> GenoAmberText
                         else -> GenoRed
                     }
                     val label = when {
@@ -218,7 +218,7 @@ fun ResultadoSimulacaoScreen(
                         HorizontalDivider(color = GenoGray100)
                         
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Info, null, tint = GenoBlue, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Info, null, tint = GenoGreen600, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 "Esta estimativa baseia-se no histórico reprodutivo e qualidade seminal dos animais selecionados via IA.",

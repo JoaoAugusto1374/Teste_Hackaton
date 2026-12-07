@@ -179,9 +179,9 @@ fun CalendarioScreen(repository: AnimalRepository) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                             LegendaItem(GenoGreen600, "Cio")
                             Spacer(Modifier.width(12.dp))
-                            LegendaItem(GenoBlue, "Inseminação")
+                            LegendaItem(GenoAmberText, "Inseminação")
                             Spacer(Modifier.width(12.dp))
-                            LegendaItem(GenoPurple, "Diagnóstico")
+                            LegendaItem(GenoBlue, "Diagnóstico")
                             Spacer(Modifier.width(12.dp))
                             LegendaItem(GenoOrange, "Parto")
                         }
@@ -389,8 +389,8 @@ fun DialogNovoEvento(
 
 fun eventoColor(tipo: TipoAlerta) = when (tipo) {
     TipoAlerta.CIO        -> GenoGreen600
-    TipoAlerta.INSEMINACAO -> GenoBlue
-    TipoAlerta.DIAGNOSTICO -> GenoPurple
+    TipoAlerta.INSEMINACAO -> GenoAmberText
+    TipoAlerta.DIAGNOSTICO -> GenoBlue
     TipoAlerta.PARTO      -> GenoOrange
     TipoAlerta.GENETICO   -> GenoRed
 }

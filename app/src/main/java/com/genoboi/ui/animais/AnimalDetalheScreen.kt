@@ -180,7 +180,7 @@ fun AnimalDetalheScreen(
                                     imageVector = if (currentAnimal.sexo == Sexo.FEMEA)
                                         Icons.Default.Female else Icons.Default.Male,
                                     contentDescription = null,
-                                    tint = if (currentAnimal.sexo == Sexo.FEMEA) GenoRed else GenoBlue,
+                                    tint = if (currentAnimal.sexo == Sexo.FEMEA) Terracota else GenoGreen600,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(Modifier.width(6.dp))
@@ -420,7 +420,7 @@ fun AnimalDetalheScreen(
                             )
                         }
                         is NfcStatus.SemSync -> {
-                            Icon(Icons.Default.CloudOff, null, tint = GenoAmber, modifier = Modifier.size(48.dp))
+                            Icon(Icons.Default.CloudOff, null, tint = GenoAmberText, modifier = Modifier.size(48.dp))
                             Spacer(Modifier.height(12.dp))
                             Text(
                                 "Animal ainda não sincronizado com o servidor.\nAguarde a sincronização e tente novamente.",

@@ -118,14 +118,14 @@ fun RelatoriosScreen(
                             taxaPrenhez >= 50  -> "Bom"
                             else               -> "Melhorar"
                         },
-                        cor    = if (taxaPrenhez >= 70) GenoGreen800 else if (taxaPrenhez >= 50) GenoAmber else GenoRed,
+                        cor    = if (taxaPrenhez >= 70) GenoGreen800 else if (taxaPrenhez >= 50) GenoAmberText else GenoRed,
                         modifier = Modifier.weight(1f)
                     )
                     KpiCard(
                         titulo = "Total de Animais",
                         valor  = "$total",
                         status = "$femeas fêmeas · $machos machos",
-                        cor    = GenoBlue,
+                        cor    = GenoGreen600,
                         modifier = Modifier.weight(1f)
                     )
                 }

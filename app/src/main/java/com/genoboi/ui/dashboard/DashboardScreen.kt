@@ -140,7 +140,7 @@ fun DashboardScreen(
                     icon     = Icons.Default.Science,
                     valor    = if (totalFemeas == 0) "-" else "${especiesReais.size}",
                     label    = "Espécies",
-                    iconTint = GenoBlue,
+                    iconTint = GenoGreen600,
                     modifier = Modifier.weight(1f)
                 )
             }

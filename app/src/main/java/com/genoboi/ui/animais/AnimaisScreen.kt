@@ -81,7 +81,7 @@ fun AnimaisScreen(
                         )
                         Button(
                             onClick = onSimularCruzamento,
-                            colors = ButtonDefaults.buttonColors(containerColor = GenoBlue, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = Terracota, contentColor = GenoWhite),
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
@@ -223,7 +223,7 @@ fun AnimalCard(animal: Animal, onClick: () -> Unit) {
                         imageVector        = if (animal.sexo == Sexo.FEMEA)
                             Icons.Default.Female else Icons.Default.Male,
                         contentDescription = animal.sexo.label,
-                        tint               = if (animal.sexo == Sexo.FEMEA) GenoRed else GenoBlue,
+                        tint               = if (animal.sexo == Sexo.FEMEA) Terracota else GenoGreen600,
                         modifier           = Modifier.size(18.dp)
                     )
                 }
@@ -238,7 +238,7 @@ fun AnimalCard(animal: Animal, onClick: () -> Unit) {
                 ) {
                     val idade = idadeAnimal(animal.dataNascimento)
                     AnimalChip(idade, GenoGray100, GenoGray600)
-                    if (animal.pesoKg > 0) AnimalChip("${animal.pesoKg.toInt()} kg", GenoBlue50, GenoBlue)
+                    if (animal.pesoKg > 0) AnimalChip("${animal.pesoKg.toInt()} kg", GenoGreen50, GenoGreen600)
                 }
             }
 

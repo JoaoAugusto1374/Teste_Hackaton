@@ -65,25 +65,25 @@ fun LoginScreen(
             // Logo
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "GENIA",
+                    "G.E.N.I.A.",
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize   = 42.sp,
+                    fontSize   = 40.sp,
                     color      = GenoWhite,
-                    letterSpacing = 4.sp
+                    letterSpacing = 2.sp
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 Icon(
-                    Icons.Default.Grass,
+                    Icons.Default.Hub,
                     contentDescription = null,
-                    tint     = Color(0xFF81C784),
-                    modifier = Modifier.size(36.dp)
+                    tint     = OuroSertao,
+                    modifier = Modifier.size(34.dp)
                 )
             }
             Text(
-                "Genética Inteligente para o Agro",
+                "Tecnologia reprodutiva no campo.",
                 fontSize  = 14.sp,
-                color     = Color(0xFFB9F6CA),
-                modifier  = Modifier.padding(top = 4.dp),
+                color     = Creme,
+                modifier  = Modifier.padding(top = 6.dp),
                 textAlign = TextAlign.Center
             )
 
