@@ -378,7 +378,36 @@ CREATE POLICY "alerta_dono" ON public.genia_genetico_alerta
   );
 
 -- =============================================================================
+-- 13. PRIVILEGIOS DE TABELA (GRANT)
+--
+--  No Postgres, RLS e GRANT sao camadas independentes e AMBAS precisam passar:
+--    - GRANT  -> o role pode tocar na tabela?      (erro 42501 se faltar)
+--    - RLS    -> quais LINHAS ele pode ver/gravar? (filtra o resultado)
+--
+--  Sem os GRANTs abaixo o app recebe "permission denied for table ..." mesmo
+--  com as policies corretas. Concedemos a 'authenticated' apenas, pois o app
+--  sempre faz login antes de acessar qualquer tabela. O role 'anon' fica sem
+--  acesso de proposito: se a sessao se perder, o erro aparece explicito em vez
+--  de retornar lista vazia em silencio.
+-- =============================================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES    IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT                 ON ALL SEQUENCES  IN SCHEMA public TO authenticated;
+GRANT EXECUTE                       ON ALL FUNCTIONS  IN SCHEMA public TO authenticated;
+
+-- Vale tambem para tabelas criadas depois deste script
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO authenticated;
+
+-- =============================================================================
 -- FIM. Verificacao rapida:
 --   SELECT tablename, rowsecurity FROM pg_tables  WHERE schemaname = 'public';
 --   SELECT tablename, policyname  FROM pg_policies WHERE schemaname = 'public';
+--   SELECT table_name, grantee, privilege_type
+--     FROM information_schema.role_table_grants
+--    WHERE table_schema = 'public' AND grantee = 'authenticated'
+--    ORDER BY table_name, privilege_type;
 -- =============================================================================
