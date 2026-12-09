@@ -51,67 +51,63 @@ private val LightColorScheme = lightColorScheme(
 /**
  * Tipografia Montserrat. Os tamanhos sao deliberadamente generosos: o app e
  * usado a céu aberto, com luz forte e muitas vezes de luvas.
+ *
+ * NAO coloque `color` nestes TextStyle. Uma cor fixa aqui vence a cor de
+ * conteudo que o componente fornece, e o texto para de se adaptar ao fundo:
+ * era o que deixava o rotulo de todo Button em GenoGray900 sobre o verde
+ * primario, 1,27:1 de contraste — ilegivel. Sem `color`, cada texto herda
+ * onPrimary, onSurface ou o que o container definir, como o Material espera.
  */
 val GenoTypography = Typography(
     headlineLarge = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.Bold,
-        fontSize   = 28.sp,
-        color      = GenoGray900
+        fontSize   = 28.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.Bold,
-        fontSize   = 22.sp,
-        color      = GenoGray900
+        fontSize   = 22.sp
     ),
     titleLarge = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.SemiBold,
-        fontSize   = 18.sp,
-        color      = GenoGray900
+        fontSize   = 18.sp
     ),
     titleMedium = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.SemiBold,
-        fontSize   = 15.sp,
-        color      = GenoGray900
+        fontSize   = 15.sp
     ),
     bodyLarge = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.Normal,
-        fontSize   = 16.sp,
-        color      = GenoGray900
+        fontSize   = 16.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.Normal,
-        fontSize   = 14.sp,
-        color      = GenoGray600
+        fontSize   = 14.sp
     ),
     bodySmall = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.Normal,
-        fontSize   = 12.sp,
-        color      = GenoGray600   // texto real: GenoGray400 so serve a placeholder
+        fontSize   = 12.sp
     ),
     labelLarge = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.SemiBold,
-        fontSize   = 14.sp,
-        color      = GenoGray900
+        fontSize   = 14.sp
     ),
     labelMedium = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.Medium,
-        fontSize   = 12.sp,
-        color      = GenoGray600
+        fontSize   = 12.sp
     ),
     labelSmall = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.Medium,
-        fontSize   = 11.sp,
-        color      = GenoGray600
+        fontSize   = 11.sp
     )
 )
 

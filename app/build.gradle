@@ -30,13 +30,13 @@ android {
 
         buildConfigField "String", "SUPABASE_URL",      "\"${localProperties['SUPABASE_URL'] ?: ''}\""
         buildConfigField "String", "SUPABASE_ANON_KEY", "\"${localProperties['SUPABASE_ANON_KEY'] ?: ''}\""
-        buildConfigField "String", "CLAUDE_API_KEY",    "\"${localProperties['CLAUDE_API_KEY'] ?: ''}\""
+        buildConfigField "String", "GEMINI_API_KEY",    "\"${localProperties['GEMINI_API_KEY'] ?: ''}\""
 
         // Domínio do site público das fichas (NFC). Fica aqui, e não chumbado no
         // código, porque a URL gravada na tag é permanente: se o domínio mudar,
         // toda tag já gravada deixa de abrir. Trocar em local.properties ajusta
         // de uma vez a URL gravada E o intent-filter de App Links do manifest.
-        def siteHost = localProperties['SITE_HOST'] ?: 'geniasite.vercel.app'
+        def siteHost = localProperties['SITE_HOST'] ?: 'genia-inseminacao.vercel.app'
         buildConfigField "String", "SITE_HOST", "\"${siteHost}\""
         manifestPlaceholders = [siteHost: siteHost]
     }

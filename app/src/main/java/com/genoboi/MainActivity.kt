@@ -173,8 +173,9 @@ private fun AppPrincipal(
         Screen.AnimalDetalhe.route
     )
 
+    // O painel desenha o proprio cabecalho de marca (logo, assinatura e a
+    // serra), entao a barra generica sairia repetindo "G.E.N.I.A." logo acima.
     val showTopBar = currentRoute in listOf(
-        Screen.Dashboard.route,
         Screen.Animais.route,
         Screen.Match.route,
         Screen.Calendario.route
@@ -182,13 +183,7 @@ private fun AppPrincipal(
 
     Scaffold(
         modifier  = Modifier.fillMaxSize(),
-        topBar    = {
-            if (showTopBar) {
-                GenoTopBar(
-                    badgeCount = if (currentRoute == Screen.Dashboard.route) 5 else 0
-                )
-            }
-        },
+        topBar    = { if (showTopBar) GenoTopBar() },
         bottomBar = {
             if (showBottomNav) {
                 GenoBottomBar(

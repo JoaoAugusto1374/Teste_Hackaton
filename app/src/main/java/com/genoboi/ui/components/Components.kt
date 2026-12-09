@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.genoboi.domain.model.TipoAlerta
@@ -139,8 +140,11 @@ fun GenoBottomBar(
                 colors   = NavigationBarItemDefaults.colors(
                     selectedIconColor   = GenoGreen800,
                     selectedTextColor   = GenoGreen800,
-                    unselectedIconColor = GenoGray400,
-                    unselectedTextColor = GenoGray400,
+                    // GenoGray400 e reservado a desabilitado/placeholder (3,47:1 no
+                    // branco). Aba nao selecionada e texto de verdade, e a 10sp
+                    // precisa de 4,5:1 — GenoGray600 da 6,78:1.
+                    unselectedIconColor = GenoGray600,
+                    unselectedTextColor = GenoGray600,
                     indicatorColor      = GenoGreen100
                 )
             )
@@ -150,6 +154,12 @@ fun GenoBottomBar(
 
 // ─── Stat Card (dashboard) ────────────────────────────────────────────────────
 
+/**
+ * Numero de destaque do painel.
+ *
+ * Centralizado e com altura minima fixa para que tres cartoes lado a lado
+ * fiquem alinhados mesmo quando um rotulo quebra em duas linhas.
+ */
 @Composable
 fun StatCard(
     icon: ImageVector,
@@ -159,19 +169,38 @@ fun StatCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier,
-        shape    = RoundedCornerShape(12.dp),
-        colors   = CardDefaults.cardColors(containerColor = GenoWhite),
-        elevation = CardDefaults.cardElevation(2.dp)
+        modifier  = modifier,
+        shape     = RoundedCornerShape(16.dp),
+        colors    = CardDefaults.cardColors(containerColor = GenoWhite),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Column(
-            Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.Start
+            Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(vertical = 14.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.height(4.dp))
-            Text(valor, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = GenoGray900)
-            Text(label, fontSize = 11.sp, color = GenoGray600)
+            Box(
+                Modifier.size(34.dp).clip(CircleShape).background(iconTint.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(19.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                valor,
+                fontWeight = FontWeight.Bold,
+                fontSize   = 24.sp,
+                color      = GenoGray900,
+                maxLines   = 1
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                label,
+                fontSize  = 11.sp,
+                lineHeight = 13.sp,
+                color     = GenoGray600,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }

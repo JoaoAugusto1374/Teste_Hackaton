@@ -69,7 +69,7 @@ Aplicativo Android nativo para gestão genética e reprodutiva de rebanhos bovin
 | [OkHttp](https://square.github.io/okhttp) | 4.x | Cliente HTTP para API Claude e Supabase REST |
 | [Navigation Compose](https://developer.android.com/guide/navigation/navigation-compose) | — | Roteamento entre telas com back stack gerenciado |
 | [NFC (Android APIs)](https://developer.android.com/guide/topics/connectivity/nfc) | — | Leitura de tags RFID no campo |
-| [Anthropic Claude Haiku](https://www.anthropic.com) | haiku-4-5 | GENIA Copilot — respostas em linguagem natural sobre o rebanho |
+| [Google Gemini](https://aistudio.google.com) | gemini-3.5-flash | G.E.N.I.A. Copilot — respostas em linguagem natural sobre o rebanho |
 | [Gradle](https://gradle.org) | 8.x | Build system com Kotlin DSL |
 
 ---
@@ -111,10 +111,10 @@ Implementado em `data/ml/GeneticRankingHelper.kt`. Pontua cada animal por fatore
 Implementado em `data/remote/AiCopilotRepository.kt`. O assistente:
 - Recebe a pergunta do produtor em linguagem natural
 - Anexa o contexto real do rebanho (resumo de espécies, prenhas, GeneMatch)
-- Envia para a API Anthropic Claude Haiku
+- Envia para a API Gemini do Google (`generativelanguage.googleapis.com`)
 - Retorna recomendação em português, sem jargão técnico
 
-A chave da API Anthropic nunca está no código — é lida de `BuildConfig.CLAUDE_API_KEY`, injetada via `local.properties` no build.
+A chave da API Gemini nunca está no código — é lida de `BuildConfig.GEMINI_API_KEY`, injetada via `local.properties` no build. Atenção: ela ainda viaja dentro do APK e é extraível por quem instalar o app, então restrinja a chave no Google AI Studio ao pacote `com.genoboi` e à impressão SHA-1 do keystore.
 
 ---
 
@@ -145,7 +145,7 @@ A chave da API Anthropic nunca está no código — é lida de `BuildConfig.CLAU
 | Android SDK | API 26 (Android 8.0+) |
 | Kotlin | 1.9.23 |
 | Conta Supabase | Gratuita (Free Tier) |
-| Chave API Anthropic | [console.anthropic.com](https://console.anthropic.com) |
+| Chave API Gemini | [aistudio.google.com](https://aistudio.google.com/apikey) |
 
 ---
 
@@ -214,8 +214,8 @@ sdk.dir=/caminho/para/android/sdk
 SUPABASE_URL=https://SEU_PROJETO.supabase.co
 SUPABASE_ANON_KEY=sua_anon_key_aqui
 
-# Anthropic Claude — console.anthropic.com → API Keys
-CLAUDE_API_KEY=sk-ant-api03-SUA_CHAVE_AQUI
+# Google Gemini — aistudio.google.com/apikey
+GEMINI_API_KEY=SUA_CHAVE_DO_GOOGLE_AI_STUDIO
 
 # Assinatura release (necessário apenas para build de release)
 KEYSTORE_PATH=app/genia.keystore

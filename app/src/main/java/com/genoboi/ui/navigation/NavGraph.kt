@@ -61,7 +61,8 @@ fun GenoNavGraph(
                 onNavigateToAnimais    = { navController.navigate(Screen.Animais.route) },
                 onNavigateToAlertas    = { navController.navigate(Screen.Calendario.route) },
                 onNavigateToRelatorios = { navController.navigate(Screen.Relatorios.route) },
-                onNavigateToCopilot    = { navController.navigate(Screen.Copilot.route) }
+                onNavigateToCopilot    = { navController.navigate(Screen.Copilot.route) },
+                onNavigateToMatch      = { navController.navigate(Screen.Match.route) }
             )
         }
 

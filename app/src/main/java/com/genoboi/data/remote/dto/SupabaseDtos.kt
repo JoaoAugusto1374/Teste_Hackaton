@@ -3,6 +3,7 @@ package com.genoboi.data.remote.dto
 import com.genoboi.domain.model.*
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 
 // ── Produtor ──────────────────────────────────────────────────────────────────
 
@@ -143,13 +144,7 @@ data class EventoDto(
 
 fun EventoReprodutivo.toDto(supabaseAnimalId: String): EventoDto = EventoDto(
     animalId           = supabaseAnimalId,
-    tipo               = when (tipo) {
-        TipoEvento.CIO         -> "cio"
-        TipoEvento.INSEMINACAO -> "inseminacao"
-        TipoEvento.DIAGNOSTICO -> "diagnostico"
-        TipoEvento.PARTO       -> "parto"
-        TipoEvento.DESMAME     -> "desmame"
-    },
+    tipo               = TipoEventoCodec.paraTexto(tipo),
     dataEvento         = data.toString(),
     observacoes        = observacao,
     semenReprodutor    = semenReprodutor,
@@ -178,3 +173,27 @@ data class FichaPublicaDto(
     @SerialName("nome_mae")        val nomeMae: String = "",
     @SerialName("raca_mae")        val racaMae: String = ""
 )
+
+/**
+ * Supabase -> dominio. Usado no sync de descida: o que foi registrado no
+ * sistema web precisa aparecer no celular.
+ *
+ * `animalLocalId` vem de fora porque o DTO so conhece o id do Supabase; quem
+ * chama ja resolveu qual animal local corresponde. Devolve null quando o tipo
+ * nao e reconhecido ou a data nao e valida, em vez de lancar — uma linha ruim
+ * no servidor nao pode quebrar o sync do rebanho inteiro.
+ */
+fun EventoDto.toDomain(animalLocalId: Long): EventoReprodutivo? {
+    val tipoLido = TipoEventoCodec.deTexto(tipo) ?: return null
+    val dataLida = runCatching { LocalDate.parse(dataEvento) }.getOrNull() ?: return null
+    return EventoReprodutivo(
+        animalId           = animalLocalId,
+        tipo               = tipoLido,
+        data               = dataLida,
+        observacao         = observacoes,
+        semenReprodutor    = semenReprodutor,
+        tecnicoResponsavel = tecnicoResponsavel,
+        scoreIaPrenhez     = scoreIaPrenhez?.toFloat(),
+        gestacaoConfirmada = gestacaoConfirmada
+    )
+}

@@ -95,7 +95,7 @@ Chat em linguagem natural que responde **com os dados reais do rebanho do produt
 
 ## 9. NFC — identificação física do animal
 
-Gravação de tags NFC (brincos eletrônicos) com um registro NDEF do tipo URI apontando para a ficha pública do animal: `https://geniasite.vercel.app/a/<id>`. Ao aproximar o celular da tag, qualquer pessoa abre a ficha do animal direto no navegador, sem precisar do app instalado. O app marca `nfc_ativo` e a data da gravação.
+Gravação de tags NFC (brincos eletrônicos) com um registro NDEF do tipo URI apontando para a ficha pública do animal: `https://genia-inseminacao.vercel.app/a/<id>`. Ao aproximar o celular da tag, qualquer pessoa abre a ficha do animal direto no navegador, sem precisar do app instalado. O app marca `nfc_ativo` e a data da gravação.
 
 ## 10. Funcionamento offline
 

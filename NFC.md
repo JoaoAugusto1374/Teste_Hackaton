@@ -11,7 +11,7 @@ está isolado na seção [Pendências no site](#pendências-no-site).
 A tag NFC do brinco grava uma única coisa: uma URL.
 
 ```
-https://geniasite.vercel.app/a/<slug_publico>
+https://genia-inseminacao.vercel.app/a/<slug_publico>
 ```
 
 A partir dela, dois caminhos acontecem sozinhos — é o comportamento padrão de
@@ -106,7 +106,7 @@ prenhez e disponibilidade no GeneMatch.
 
 ### 2. Criar a rota `/a/[slug]`
 
-Hoje `https://geniasite.vercel.app/a/<qualquer-coisa>` devolve HTTP 200 com o
+Hoje `https://genia-inseminacao.vercel.app/a/<qualquer-coisa>` devolve HTTP 200 com o
 shell genérico do Next.js — a rota dedicada ainda não existe.
 
 A página deve chamar a função via PostgREST, usando **a anon key** (a função já
@@ -138,7 +138,7 @@ Sem ele o App Link **não é verificado**: o Android passa a perguntar ao usuár
 se quer abrir no app ou no navegador, em vez de abrir o app direto. Tudo continua
 funcionando — só deixa de ser automático.
 
-Publique em `https://geniasite.vercel.app/.well-known/assetlinks.json`, servido
+Publique em `https://genia-inseminacao.vercel.app/.well-known/assetlinks.json`, servido
 como `application/json`, sem redirecionamento:
 
 ```json
@@ -176,7 +176,7 @@ no Supabase. Com renderização no servidor, não é necessário.
 
 ```
 adb shell am start -a android.intent.action.VIEW \
-  -d "https://geniasite.vercel.app/a/<slug>"
+  -d "https://genia-inseminacao.vercel.app/a/<slug>"
 ```
 
 Pegue um slug real com:

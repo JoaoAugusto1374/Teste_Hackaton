@@ -75,7 +75,9 @@ fun Animal.toEntity(produtorId: String? = null): AnimalEntity = AnimalEntity(
 fun EventoReprodutivoEntity.toDomain(): EventoReprodutivo = EventoReprodutivo(
     id                 = id,
     animalId           = animalId,
-    tipo               = TipoEvento.valueOf(tipo),
+    // Tolerante de proposito: uma linha com tipo desconhecido (gravada pelo
+    // site com o vocabulario antigo, por exemplo) nao pode derrubar a tela.
+    tipo               = TipoEventoCodec.deTextoOu(tipo),
     data               = LocalDate.parse(data),
     observacao         = observacao,
     semenReprodutor    = semenReprodutor,
@@ -87,7 +89,7 @@ fun EventoReprodutivoEntity.toDomain(): EventoReprodutivo = EventoReprodutivo(
 fun EventoReprodutivo.toEntity(): EventoReprodutivoEntity = EventoReprodutivoEntity(
     id                 = id,
     animalId           = animalId,
-    tipo               = tipo.name,
+    tipo               = TipoEventoCodec.paraTexto(tipo),
     data               = data.toString(),
     observacao         = observacao,
     semenReprodutor    = semenReprodutor,

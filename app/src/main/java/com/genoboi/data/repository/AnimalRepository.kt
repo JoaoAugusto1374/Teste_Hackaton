@@ -11,6 +11,7 @@ import com.genoboi.data.remote.dto.toDomain
 import com.genoboi.domain.model.Animal
 import com.genoboi.domain.model.EventoReprodutivo
 import com.genoboi.domain.model.ResultadoPrenhez
+import com.genoboi.domain.model.TipoEventoCodec
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -206,25 +207,85 @@ class AnimalRepository(
             Log.w("Supabase", "Não foi possível atualizar perfil: ${e.message}")
         }
 
+        val animaisSincronizados = mutableListOf<Pair<Long, String>>()  // localId to supabaseId
+
         try {
             val remotos = remote.listarAnimais()
             for (dto in remotos) {
                 val supabaseId = dto.id ?: continue
                 val animal = dto.toDomain()
                 val existente = animalDao.buscarPorSupabaseId(supabaseId)
-                if (existente == null) {
-                    val localId = animalDao.inserir(
+                val localId = if (existente == null) {
+                    animalDao.inserir(
                         animal.toEntity(produtorId).copy(supabaseId = supabaseId)
-                    )
-                    Log.d("Supabase", "Importado do remoto: ${animal.nome} (localId=$localId)")
+                    ).also { Log.d("Supabase", "Importado do remoto: ${animal.nome} (localId=$it)") }
                 } else {
                     animalDao.atualizar(
                         animal.toEntity(produtorId).copy(id = existente.id, supabaseId = supabaseId)
                     )
+                    existente.id
                 }
+                animaisSincronizados += localId to supabaseId
             }
         } catch (e: Exception) {
             Log.e("Supabase", "Erro na sincronização: ${e.message}")
         }
+
+        baixarEventos(remote, animaisSincronizados)
+    }
+
+    /**
+     * Traz para o celular os eventos reprodutivos que estao no Supabase.
+     *
+     * Antes o sync so descia animais: o que fosse registrado no sistema web
+     * nunca chegava ao aplicativo, e so o caminho de subida existia. Com isto
+     * os dois lados passam a ver o mesmo historico.
+     *
+     * A deduplicacao e por chave natural (animal + tipo + data + reprodutor)
+     * porque a tabela local nao guarda o id do Supabase. Na pratica isso basta:
+     * dois eventos do mesmo tipo, no mesmo animal, no mesmo dia e com o mesmo
+     * semen sao o mesmo evento. Nada e apagado aqui — sync de descida so
+     * acrescenta, para nunca derrubar um registro feito offline no curral.
+     */
+    private suspend fun baixarEventos(
+        remote: SupabaseRepository,
+        animais: List<Pair<Long, String>>
+    ) {
+        if (animais.isEmpty()) return
+        var novos = 0
+
+        for ((localId, supabaseId) in animais) {
+            try {
+                val remotos = remote.listarEventos(supabaseId)
+                if (remotos.isEmpty()) continue
+
+                val jaTenho = eventoDao.listarPorAnimal(localId)
+                    .map { chaveNatural(it.tipo, it.data, it.semenReprodutor) }
+                    .toHashSet()
+
+                for (dto in remotos) {
+                    val evento = dto.toDomain(localId) ?: continue
+                    val chave = chaveNatural(
+                        TipoEventoCodec.paraTexto(evento.tipo),
+                        evento.data.toString(),
+                        evento.semenReprodutor
+                    )
+                    if (jaTenho.add(chave)) {
+                        eventoDao.inserir(evento.toEntity())
+                        novos++
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w("Supabase", "Eventos do animal $supabaseId nao baixaram: ${e.message}")
+            }
+        }
+
+        if (novos > 0) Log.d("Supabase", "Eventos importados do remoto: $novos")
+    }
+
+    /** Normaliza para comparar: o tipo pode ter vindo em qualquer vocabulario. */
+    private fun chaveNatural(tipo: String, data: String, reprodutor: String): String {
+        val normalizado = TipoEventoCodec.deTexto(tipo)?.let { TipoEventoCodec.paraTexto(it) } ?: tipo
+        return "$normalizado|$data|${reprodutor.trim().lowercase()}"
     }
 }
